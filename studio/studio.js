@@ -97,16 +97,56 @@ function rows(items){
 }
 
 const hashFor=id=>id==='best'?'#work':'#category-'+id;
-$('.filters').innerHTML=tabOrder.map(id=>'<button data-id="'+id+'">'+labels[id]+'</button>').join('');
+const selectionSize=8;
+const groupItems=id=>id==='best'?projects.slice(0,selectionSize):id==='all'?projects:projects.filter(p=>p.id[0]===id);
+const filters=$('.filters'),grid=$('#grid'),more=$('.more');
+const mosaic='<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="2"/><rect x="11" y="1" width="8" height="8" rx="2"/><rect x="1" y="11" width="8" height="8" rx="2"/><rect x="11" y="11" width="8" height="8" rx="2"/></svg>';
+filters.innerHTML=tabOrder.map(id=>{
+ const total=groupItems(id).length;
+ return '<button type="button" data-id="'+id+'" aria-controls="grid" aria-label="'+labels[id]+'，'+total+' 个系列">'+(id==='best'?spark:id==='all'?mosaic:'')+'<span>'+labels[id]+'</span><b>'+total+'</b></button>'
+}).join('');
 $$('.filters button').forEach(b=>b.onclick=()=>{if(category!==b.dataset.id)go(hashFor(b.dataset.id),true)});
+function syncControls(){
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.id===category));
+ $('#gallery-status').textContent=labels[category]+'，展示 '+listing.length+' 个系列，共 '+projects.length+' 个系列';
+ if(category==='all'){
+  more.innerHTML='<span class="return-works">返回作品目录 <svg aria-hidden="true"><use href="#arrow"/></svg></span>';
+  more.classList.add('to-index');return
+ }
+ const featured=category==='best',others=projects.filter(p=>!listing.includes(p));
+ const picks=['1-3.6','3-2.3','4-3.1'].map(k=>'<img alt="" width="128" height="128" data-src="'+art(k,'t')+'">').join('');
+ more.classList.remove('to-index');
+ more.innerHTML='<span class="companions" aria-hidden="true">'+picks+'</span>'+
+  '<span class="more-message"><strong>还有 '+others.length+' 个系列</strong><span>'+(featured?'当前展示精选作品':'当前分类 · '+labels[category])+'　'+listing.length+' / '+projects.length+'</span></span>'+
+  '<span class="open-all">查看全部作品 <svg aria-hidden="true" class="'+(featured?'below':'')+'"><use href="#arrow"/></svg></span>'+spark+spark;
+ if(!home.hidden)lazy(more)
+}
 function gallery(id){
- category=tabOrder.includes(id)?id:'best';listing=category==='best'?projects.slice(0,8):category==='all'?projects:projects.filter(p=>p.id[0]===category);
- $$('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===category)));
- const t=$('.filters [aria-pressed=true]');t.parentNode.scrollLeft=t.offsetLeft-t.parentNode.offsetLeft-20;
- const grid=$('#grid');grid.innerHTML=rows(listing);$('.more').hidden=category==='all';
+ category=tabOrder.includes(id)?id:'best';listing=groupItems(category);
+ grid.innerHTML=rows(listing);syncControls();
  if(!home.hidden)lazy(grid)
 }
-$('.more').onclick=()=>go('#category-all');
+more.onclick=()=>{
+ if(category==='all'){
+  filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  scrollTo({top:getTop('work'),behavior:reduced.matches?'instant':'smooth'});return
+ }
+ if(category!=='best'){go('#category-all');return}
+ // Keep the current eight cards mounted and expand immediately after them.
+ const before=listing.length;
+ history.replaceState({...history.state,y:scrollY,category},'');
+ category='all';listing=groupItems(category);
+ history.pushState({category},'',hashFor(category));
+ grid.insertAdjacentHTML('beforeend',rows(listing.slice(before)));
+ syncControls();lazy(grid);
+ const next=grid.querySelectorAll('.card')[before];
+ const top=Math.round(next.getBoundingClientRect().top+scrollY-parseFloat(getComputedStyle(bar).height)-20);
+ history.replaceState({category,y:top},'');
+ next.focus({preventScroll:true});
+ scrollTo({top,behavior:reduced.matches?'instant':'smooth'})
+};
+
+
 $('#random').onclick=()=>{let r;do{r=projects[Math.floor(Math.random()*projects.length)]}while(r.id===previousPick);previousPick=r.id;go('#series-'+r.id)};
 let previousPick='';
 const jobs=[['2025.07 — 至今','巨星传奇','角色原画','主导周同学形象升级、风格图库、盲盒与大娃原画，以及青年汇市集和快闪空间设计。'],['2023.07 — 2025.07','Soul APP','原画师','负责数字头像、卡通潮玩与衍生品原画，参与迪士尼等商业 IP 合作。搭建团队 AI 绘画流程，单图平均节省 33% 绘制时间。'],['2022.03 — 2023.07','极链科技','潮玩设计师','为腾讯《斗罗大陆》设计潮玩角色，参与湖南卫视明星周边开发。'],['2020.07 — 2020.12','三只松鼠','产品策划','参与文创产品策划，跟进打样、包装印刷与上线。'],['2016 — 2020','北京理工大学','本科','产品设计与工商管理双学位。']];
@@ -209,7 +249,7 @@ function route(h,smooth=false,restore){
  active=null;home.hidden=false;page.hidden=true;
  document.title='袁嘉明作品集 · 角色原画、IP 设计与潮玩';
  if(!listing.length||id.startsWith('category-')||id==='work')gallery(id.startsWith('category-')?id.slice(9):id==='work'?'best':restore?.category||category);
- else lazy($('#grid'));
+ else {lazy(grid);lazy(more)}
  lazy($('#about'));
  const target=id.startsWith('category-')?'work':id;
  y=['about','work','contact','skills'].includes(target)?getTop(target):0
