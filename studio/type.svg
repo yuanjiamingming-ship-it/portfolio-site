@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-14 -14 624 338">
+<defs>
+<path id="o" fill-rule="evenodd" d="M85 0C137 -2 168 21 168 71Q168 148 82 148C28 148 0 125 0 76S32 1 85 0ZM85 43Q56 42 56 76Q56 106 84 106Q112 106 112 71Q112 42 85 43Z"/>
+<g id="letters" stroke-linejoin="round" fill-rule="evenodd" stroke="currentColor" stroke-width="7" fill="currentColor">
+<path d="M6 6H89Q156 5 156 55Q156 109 83 109H59L58 145H1ZM60 43L59 73H80Q102 73 102 57Q102 42 82 43Z"/>
+<use xlink:href="#o" x="166" y="1"/>
+<path d="M346 4H431Q495 4 495 49Q495 82 461 91Q474 94 486 114L507 145H441L420 109Q414 99 401 100L400 145H341ZM402 41L401 69H421Q440 69 440 54Q440 40 422 41Z"/>
+<path d="M507 6L649 4L646 49L604 49L598 145H543L548 49H504Z"/>
+<path d="M1 164H139L138 205H56L55 224L123 223L121 263H53L51 305H-4Z"/>
+<use xlink:href="#o" x="143" y="161"/>
+<path d="M325 164L382 164L378 262L444 262L442 306H319Z"/>
+<path d="M458 164L516 164L511 306H453Z"/>
+<use xlink:href="#o" x="526" y="160"/>
+</g></defs>
+<g transform="translate(11 0) skewX(-2) scale(.84 .93)">
+<use xlink:href="#letters" color="#222580" y="17"/>
+<use xlink:href="#letters" color="#ee82c7" y="10"/>
+<use xlink:href="#letters" color="#ffb5d7" y="6"/>
+<use xlink:href="#letters" color="#fff9e5"/>
+</g></svg>
